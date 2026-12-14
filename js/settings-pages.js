@@ -78,27 +78,53 @@
       card.classList.toggle("is-unread", !isRead);
       card.setAttribute("aria-label", card.querySelector("h3").textContent + ", " + window.JK.t(isRead ? "readState" : "unreadState"));
     };
-    cards.forEach((card) => applyReadState(card, readIds.includes(card.dataset.notification)));
     const markAll = byId("mark-all-read");
     const status = byId("notification-status");
+    const renderReadState = () => {
+      const rendered = Array.from(notificationList.querySelectorAll("[data-notification]"));
+      rendered.forEach((card) => applyReadState(card, readIds.includes(card.dataset.notification)));
+      markAll.disabled = !rendered.length || rendered.every((card) => card.dataset.read === "true");
+    };
     markAll.addEventListener("click", () => {
-      readIds = cards.map((card) => card.dataset.notification);
+      readIds = Array.from(notificationList.querySelectorAll("[data-notification]"), (card) => card.dataset.notification);
       localStorage.setItem(readKey, JSON.stringify(readIds));
-      cards.forEach((card) => applyReadState(card, true));
-      markAll.disabled = true;
+      renderReadState();
       status.textContent = window.JK.t("readPreviewNotice");
       status.classList.add("show");
     });
-    markAll.disabled = cards.every((card) => card.dataset.read === "true");
-  }
-
-  const supportForm = byId("support-form");
-  if (supportForm) {
-    supportForm.addEventListener("submit", (event) => {
-      event.preventDefault();
-      const status = byId("support-status");
-      status.textContent = window.JK.t("supportNotSent");
-      status.classList.add("show");
-    });
+    fetch("/api/notifications")
+      .then((response) => { if (!response.ok) throw new Error("Could not load notifications"); return response.json(); })
+      .then(({ notifications }) => {
+        notificationList.replaceChildren();
+        if (!notifications?.length) {
+          const empty = document.createElement("p");
+          empty.className = "fine-print";
+          empty.textContent = "There are no updates right now.";
+          notificationList.append(empty);
+        }
+        (notifications || []).forEach((item) => {
+          const card = document.createElement("article");
+          card.className = "notification-card is-unread";
+          card.dataset.notification = item.id;
+          card.dataset.read = "false";
+          const mark = document.createElement("span"); mark.className = "notification-mark"; mark.setAttribute("aria-hidden", "true");
+          const icon = document.createElement("span"); icon.className = "notification-icon"; icon.setAttribute("aria-hidden", "true"); icon.textContent = "✉";
+          const copy = document.createElement("div"); copy.className = "notification-copy";
+          const meta = document.createElement("div"); meta.className = "notification-meta";
+          const kind = document.createElement("span"); kind.className = "notification-kind"; kind.textContent = "Update from Shree Jageshwar";
+          const time = document.createElement("time");
+          const date = new Date(item.created_at);
+          time.dateTime = date.toISOString(); time.textContent = date.toLocaleDateString();
+          const title = document.createElement("h3"); title.textContent = item.title;
+          const body = document.createElement("p"); body.textContent = item.body;
+          meta.append(kind, time); copy.append(meta, title, body); card.append(mark, icon, copy); notificationList.append(card);
+        });
+        renderReadState();
+      })
+      .catch(() => {
+        notificationList.replaceChildren();
+        const error = document.createElement("p"); error.className = "fine-print"; error.textContent = "Updates are temporarily unavailable. Please call or WhatsApp +91 96241 71496.";
+        notificationList.append(error);
+      });
   }
 })();

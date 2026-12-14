@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Business Inbox | Shree Jageshwar</title>
+  <link rel="icon" href="assets/logo.png" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/admin.css" />
+</head>
+<body class="admin-page">
+  <main class="admin-shell">
+    <header class="admin-header">
+      <div><p class="kicker">SHREE JAGESHWAR</p><h1>Messages &amp; notifications</h1><p>Private business inbox and customer updates.</p></div>
+      <a class="btn btn-outline" href="tel:+919624171496">Call +91 96241 71496</a>
+    </header>
+    <section class="admin-login card" id="admin-login-panel">
+      <h2>Business access</h2><p>Enter the admin key configured in your Vercel project settings.</p>
+      <form id="admin-login-form"><label for="admin-key">Admin key</label><input id="admin-key" type="password" autocomplete="current-password" required /><button class="btn btn-forest" type="submit">Open inbox</button></form>
+      <p class="form-status" id="admin-login-status" role="status" aria-live="polite"></p>
+    </section>
+    <div id="admin-workspace" hidden>
+      <div class="admin-toolbar"><p class="fine-print">Use WhatsApp to reply to a message, or mark it handled after calling.</p><button class="text-button" id="admin-logout" type="button">Lock inbox</button></div>
+      <section class="card admin-section"><div class="admin-section-head"><div><h2>Customer messages</h2><p class="fine-print">Only the business inbox can see these form submissions.</p></div><button class="text-button" type="button" data-refresh="messages">Refresh</button></div><div id="admin-messages" class="admin-list" aria-live="polite"></div></section>
+      <section class="card admin-section"><div class="admin-section-head"><div><h2>Customer notifications</h2><p class="fine-print">Published updates are visible on the site's Notifications page.</p></div><button class="text-button" type="button" data-refresh="notifications">Refresh</button></div>
+        <form id="notification-form" class="admin-notification-form"><div class="field"><label for="notification-title">Title</label><input id="notification-title" name="title" maxlength="160" required /></div><div class="field"><label for="notification-body">Update</label><textarea id="notification-body" name="body" rows="3" maxlength="2000" required></textarea></div><label class="admin-check"><input type="checkbox" name="published" checked /> Publish on the website</label><button class="btn btn-forest" type="submit">Post update</button></form>
+        <div id="admin-notifications" class="admin-list" aria-live="polite"></div>
+      </section>
+      <p class="form-status" id="admin-status" role="status" aria-live="polite"></p>
+    </div>
+  </main>
+  <script src="js/admin.js"></script>
+</body>
+</html>
